@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Lock, ShieldCheck, UserPlus } from 'lucide-react';
 import 'altcha';
-import { API_BASE_URL, supabase } from '../lib/supabase';
+import { API_BASE_URL, hasBackendApi, isSupabaseConfigured, supabase } from '../lib/supabase';
 import { secureApiFetch, setClientAuthToken } from '../lib/security';
 import type { AuthUser } from '../types/domain';
 import { CartoonBrandLogo, CartoonStudyFlame, CartoonWorkoutFlame } from './CartoonArt';
@@ -41,46 +41,101 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
     e.preventDefault();
     setError(null);
 
-    if (!altchaPayload) {
+    if (hasBackendApi && !altchaPayload) {
       setError('Conclua a verificação anti-bot ALTCHA antes de continuar.');
       return;
     }
 
     setLoading(true);
     try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
-      const res = await secureApiFetch(endpoint, {
-        method: 'POST',
-        body: JSON.stringify({
-          email,
-          password,
-          displayName: mode === 'signup' ? displayName : undefined,
-          altcha: altchaPayload,
-        }),
-      });
+      // Modo 1: BFF de segurança ativo (local ou backend publicado)
+      if (hasBackendApi) {
+        const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+        const res = await secureApiFetch(endpoint, {
+          method: 'POST',
+          body: JSON.stringify({
+            email,
+            password,
+            displayName: mode === 'signup' ? displayName : undefined,
+            altcha: altchaPayload,
+          }),
+        });
 
-      const data = (await res.json()) as {
-        error?: string;
-        user?: AuthUser;
-        token?: string | null;
-        session?: { access_token: string; refresh_token: string } | null;
-      };
+        const data = (await res.json()) as {
+          error?: string;
+          user?: AuthUser;
+          token?: string | null;
+          session?: { access_token: string; refresh_token: string } | null;
+        };
 
-      if (!res.ok || !data.user) {
-        setError(data.error ?? 'Falha na autenticação.');
+        if (!res.ok || !data.user) {
+          setError(data.error ?? 'Falha na autenticação.');
+          return;
+        }
+
+        if (data.token) {
+          setClientAuthToken(data.token);
+        }
+        if (data.session && supabase) {
+          await supabase.auth.setSession(data.session);
+        }
+
+        onAuthenticated(data.user);
         return;
       }
 
-      if (data.token) {
-        setClientAuthToken(data.token);
-      }
-      if (data.session && supabase) {
-        await supabase.auth.setSession(data.session);
+      // Modo 2: Hospedagem estática (Netlify) conectada direto ao Supabase Auth
+      if (!isSupabaseConfigured || !supabase) {
+        setError(
+          'Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente da Netlify.'
+        );
+        return;
       }
 
-      onAuthenticated(data.user);
+      if (mode === 'login') {
+        const { data, error: sbErr } = await supabase.auth.signInWithPassword({ email, password });
+        if (sbErr || !data.user) {
+          setError(
+            sbErr?.message?.includes('Email not confirmed')
+              ? 'Confirme seu e-mail antes de entrar (ou desative "Confirm email" no painel do Supabase).'
+              : sbErr?.message ?? 'E-mail ou senha inválidos.'
+          );
+          return;
+        }
+        if (data.session?.access_token) {
+          setClientAuthToken(data.session.access_token);
+        }
+        onAuthenticated({
+          id: data.user.id,
+          email: data.user.email,
+          displayName: (data.user.user_metadata?.display_name as string | undefined) || 'Usuário',
+        });
+      } else {
+        const cleanName = displayName.trim() || email.split('@')[0] || 'Usuário';
+        const { data, error: sbErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name: cleanName } },
+        });
+        if (sbErr || !data.user) {
+          setError(sbErr?.message ?? 'Não foi possível criar sua conta.');
+          return;
+        }
+        if (!data.session) {
+          setError(
+            'Conta criada! Verifique seu e-mail para confirmar o cadastro ou desative "Confirm email" no Supabase.'
+          );
+          return;
+        }
+        setClientAuthToken(data.session.access_token);
+        onAuthenticated({
+          id: data.user.id,
+          email: data.user.email,
+          displayName: cleanName,
+        });
+      }
     } catch {
-      setError('Servidor indisponível. Verifique se o backend está rodando na porta 3001.');
+      setError('Servidor indisponível. Verifique sua conexão ou as variáveis do Supabase.');
     } finally {
       setLoading(false);
     }
@@ -212,13 +267,15 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               />
             </div>
 
-            <div key={mode} className="pt-1">
-              <altcha-widget
-                ref={widgetRef as React.RefObject<HTMLElement>}
-                challengeurl={`${API_BASE_URL}/api/altcha/challenge`}
-                hidefooter={true}
-              />
-            </div>
+            {hasBackendApi && (
+              <div key={mode} className="pt-1">
+                <altcha-widget
+                  ref={widgetRef as React.RefObject<HTMLElement>}
+                  challengeurl={`${API_BASE_URL}/api/altcha/challenge`}
+                  hidefooter={true}
+                />
+              </div>
+            )}
 
             {error && (
               <p

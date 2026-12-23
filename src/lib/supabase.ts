@@ -21,4 +21,12 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '';
+const rawApiBase = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').trim();
+const isBrowserLocal =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const pointsToLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(rawApiBase);
+
+// Na Netlify (ou outro host público), ignora VITE_API_BASE_URL se ainda apontar para localhost
+export const hasBackendApi = Boolean(rawApiBase && (isBrowserLocal || !pointsToLocalhost));
+export const API_BASE_URL = hasBackendApi ? rawApiBase.replace(/\/+$/, '') : '';
