@@ -1,0 +1,24 @@
+# Stack opcional com WAF Coraza + OWASP CRS em frente ao BFF Express.
+# Em hospedagem serverless (Vercel/Railway/Render), prefira o adaptador Arcjet
+# documentado em server/src/security/arcjet.ts.
+services:
+  waf:
+    image: ghcr.io/corazawaf/coraza-caddy:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./coraza.conf:/etc/caddy/coraza.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../../server
+      dockerfile: Dockerfile
+    env_file:
+      - ../../server/.env
+    expose:
+      - "3001"
+    restart: unless-stopped

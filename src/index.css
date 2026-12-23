@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #1d2129;
+  --surface: rgba(31, 36, 48, 0.92);
+  --surface-muted: rgba(45, 52, 68, 0.86);
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --cartoon-border: #e2e8f0;
+  --cartoon-shadow: rgba(10, 12, 18, 0.55);
+
+  --workout: #60a5fa;
+  --workout-pastel: #3b4664;
+  --workout-soft: rgba(59, 70, 100, 0.55);
+  --workout-ink: #e2e8f0;
+
+  --study: #3b82f6;
+  --study-pastel: #1d4ed8;
+  --study-soft: rgba(30, 64, 175, 0.48);
+  --study-ink: #ffffff;
+
+  --finance: #164a2c;
+  --finance-pastel: #dcfce7;
+  --finance-soft: rgba(22, 74, 44, 0.1);
+  --finance-ink: #164a2c;
+
+  --reading: #d6ccc2;
+  --reading-pastel: #4a3f3a;
+  --reading-soft: rgba(74, 63, 58, 0.55);
+  --reading-ink: #faf6f2;
+
+  --simulado-soft: rgba(56, 189, 248, 0.22);
+  --simulado-ink: #e0f2fe;
+  --redacao-soft: rgba(251, 113, 133, 0.24);
+  --redacao-ink: #ffe4e6;
+  --prova-soft: rgba(192, 132, 252, 0.24);
+  --prova-ink: #f3e8ff;
+
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.2);
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.2);
+}
+
+/* ============================================================================
+   HARMONIA VISUAL POR ABA (extraída de cada papel de parede)
+   ============================================================================ */
+
+/* Visão Geral: Azul marinho (#1D2129) + branco + dourado suave */
+[data-tab="dashboard"] {
+  --bg: #1d2129;
+  --surface: rgba(27, 32, 43, 0.92);
+  --surface-muted: rgba(41, 49, 66, 0.88);
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --cartoon-border: rgba(253, 230, 138, 0.65);
+  --cartoon-shadow: rgba(9, 12, 20, 0.65);
+  --tab-scrim: rgba(20, 24, 34, 0.36);
+}
+
+/* Estudos: Azul royal (#2F4C9E) + branco */
+[data-tab="estudos"] {
+  --bg: #2f4c9e;
+  --surface: rgba(24, 41, 94, 0.92);
+  --surface-muted: rgba(38, 63, 138, 0.9);
+  --ink: #ffffff;
+  --ink-muted: #dbeafe;
+  --line: rgba(255, 255, 255, 0.22);
+  --line-strong: rgba(255, 255, 255, 0.42);
+  --cartoon-border: #ffffff;
+  --cartoon-shadow: rgba(13, 25, 64, 0.6);
+  --tab-scrim: rgba(29, 49, 112, 0.28);
+}
+
+/* Treino: Cinza-azulado escuro (#5E6478) sobre charcoal (#282B36) */
+[data-tab="treino"] {
+  --bg: #282b36;
+  --surface: rgba(34, 37, 47, 0.93);
+  --surface-muted: rgba(54, 59, 75, 0.9);
+  --ink: #f1f5f9;
+  --ink-muted: #9aa5b8;
+  --line: rgba(148, 163, 184, 0.22);
+  --line-strong: rgba(148, 163, 184, 0.4);
+  --cartoon-border: #68728c;
+  --cartoon-shadow: rgba(14, 16, 22, 0.72);
+  --tab-scrim: rgba(30, 32, 41, 0.32);
+}
+
+/* Finanças: Verde-escuro (#164A2C) sobre branco */
+[data-tab="financas"] {
+  --bg: #ffffff;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-muted: rgba(236, 253, 245, 0.92);
+  --ink: #123320;
+  --ink-muted: #2d5a3f;
+  --line: rgba(22, 74, 44, 0.18);
+  --line-strong: rgba(22, 74, 44, 0.38);
+  --cartoon-border: #164a2c;
+  --cartoon-shadow: rgba(22, 74, 44, 0.22);
+  --danger: #b91c1c;
+  --danger-soft: rgba(254, 226, 226, 0.9);
+  --success: #166534;
+  --success-soft: rgba(220, 252, 231, 0.92);
+  --tab-scrim: rgba(255, 255, 255, 0.38);
+}
+
+/* Leitura: Branco sobre marrom bem escuro (#231F1D) */
+[data-tab="leitura"] {
+  --bg: #231f1d;
+  --surface: rgba(39, 34, 31, 0.93);
+  --surface-muted: rgba(58, 50, 45, 0.9);
+  --ink: #faf6f2;
+  --ink-muted: #d6ccc2;
+  --line: rgba(250, 246, 242, 0.18);
+  --line-strong: rgba(250, 246, 242, 0.35);
+  --cartoon-border: #f5ebe0;
+  --cartoon-shadow: rgba(15, 12, 11, 0.72);
+  --tab-scrim: rgba(28, 24, 22, 0.32);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  button,
+  [role='button'],
+  a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--cartoon-border);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cartão Cartoon com camada translúcida para legibilidade sobre o papel de parede */
+.editorial-card {
+  background-color: var(--surface);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--cartoon-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 0 var(--cartoon-shadow);
+  color: var(--ink);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.editorial-card:hover {
+  box-shadow: 0 7px 0 var(--cartoon-shadow);
+}
+
+.cartoon-pill {
+  border: 2px solid var(--cartoon-border);
+  box-shadow: 0 3px 0 var(--cartoon-shadow);
+}
+
+@keyframes flamePulse {
+  0%, 100% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.09) rotate(2deg);
+    opacity: 0.94;
+  }
+}
+
+.flame-active {
+  animation: flamePulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame-active {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

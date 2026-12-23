@@ -1,0 +1,40 @@
+{
+  "name": "cadencia-life-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "npm --prefix server run dev",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && npm --prefix server run typecheck",
+    "test": "vitest run && npm --prefix server test",
+    "test:security": "npm --prefix server test",
+    "lint:secrets": "gitleaks detect --source . --no-banner",
+    "audit:deps": "npm audit --audit-level=high && npm --prefix server audit --audit-level=high"
+  },
+  "dependencies": {
+    "@casl/ability": "^6.7.3",
+    "@supabase/supabase-js": "^2.49.4",
+    "altcha": "^1.5.0",
+    "dompurify": "^3.2.5",
+    "framer-motion": "^12.9.2",
+    "lucide-react": "^0.503.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "recharts": "^2.15.3",
+    "zod": "^3.24.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/dompurify": "^3.2.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.3",
+    "vitest": "^3.1.2"
+  }
+}

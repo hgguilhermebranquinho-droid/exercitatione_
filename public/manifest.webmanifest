@@ -1,0 +1,20 @@
+{
+  "name": "exercitatione — Rotina, Treino, Estudos & Finanças",
+  "short_name": "exercitatione",
+  "description": "Aplicativo pessoal integrado de leitura, estudos, treino, finanças e proteção.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F6F1",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

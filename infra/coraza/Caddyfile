@@ -1,0 +1,24 @@
+# Coraza WAF + OWASP CRS como proxy reverso (infraestrutura própria)
+# Requer imagem Caddy compilada com o módulo github.com/corazawaf/coraza-caddy.
+{
+    order coraza_waf first
+}
+
+:80 {
+    coraza_waf {
+        load_owasp_crs
+        directives `
+            Include @coraza.conf-recommended
+            Include @crs-setup.conf.example
+            Include @owasp_crs/*.conf
+            SecRuleEngine On
+            SecRequestBodyLimit 6291456
+            SecRequestBodyAccess On
+        `
+    }
+
+    reverse_proxy api:3001 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
